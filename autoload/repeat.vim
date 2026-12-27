@@ -51,6 +51,7 @@ let g:loaded_repeat = 1
 
 let g:repeat_tick = -1
 let g:repeat_reg = ['', '']
+let s:has_cmd = has('nvim-0.5') || has('patch-8.2.1978')
 
 " Special function to avoid spurious repeats in a related, naturally repeating
 " mapping when your repeatable mapping doesn't increase b:changedtick.
@@ -125,11 +126,11 @@ endfunction
 
 function! repeat#wrap(command,count)
     let foldopen = &foldopen =~# 'undo\|all' ? 'zv' : ''
-    let preserve = g:repeat_tick == b:changedtick ? ":let g:repeat_tick = b:changedtick\r" : ''
+    let preserve = g:repeat_tick == b:changedtick ? (s:has_cmd ? "\<Cmd>" : ':') . "let g:repeat_tick = b:changedtick\r" : ''
     return (a:count ? a:count : '') . a:command . preserve . foldopen
 endfunction
 
-nnoremap <silent> <Plug>(RepeatDot)      :<C-U>if !repeat#run(v:count)<Bar>echoerr repeat#errmsg()<Bar>endif<CR>
+execute 'nnoremap <silent> <Plug>(RepeatDot)' (s:has_cmd ? '<Cmd>' : ':<C-U>') . 'if !repeat#run(v:count)<Bar>echoerr repeat#errmsg()<Bar>endif<CR>'
 nmap <silent><expr><script> <Plug>(RepeatUndo)     repeat#wrap('u',v:count)
 nmap <silent><expr><script> <Plug>(RepeatUndoLine) repeat#wrap('U',v:count)
 nmap <silent><expr><script> <Plug>(RepeatRedo)     repeat#wrap("\022",v:count)
